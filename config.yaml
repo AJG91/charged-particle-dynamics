@@ -1,2 +1,3 @@
 seed: 42
+dpi: 400
 fig_path: "../outputs/"

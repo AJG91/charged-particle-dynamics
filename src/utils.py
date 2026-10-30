@@ -27,32 +27,24 @@ def to_device(
     """
     return {k: (v.to(device) if tc.is_tensor(v) else v) for k, v in inputs.items()}
 
-def get_device(mps: bool=True):
+def get_device():
     """
     Finds available devices.
 
-    Checks if Apple Metal Performance Shaders (MPS) is available on the system.
-    If True, checks for the MPS device; if not found, defaults to CPU.
-    If False, automatically defaults to the CPU.
-
-    Parameters
-    ----------
-    mps : bool, optional (default=True)
-        Allows the function to check for MPS.
-        If True, function checks for MPS.
-        If False, function defaults to CPU.
-        Used for when we always want to use CPU, but 
-        do not want to remove the function from the code.
+    Checks if CUDA or Apple Metal Performance Shaders (MPS) is available on the system.
     
     Returns
     -------
     tc.device
-        Best available device: `"mps"` if available, otherwise `"cpu"`.
+        Best available device: `"cuda"` if available, else `"mps"`, otherwise `"cpu"`.
     """
-    if mps:
-        return tc.device("mps") if tc.backends.mps.is_available() else tc.device("cpu")
+    if tc.cuda.is_available():
+        device = tc.device("cuda")
+    elif tc.backends.mps.is_available():
+        device = tc.device("mps")
     else:
-        return tc.device("cpu")
+        device = tc.device("cpu")
+    return device
 
 def set_seed(seed: int = 42) -> None:
     """

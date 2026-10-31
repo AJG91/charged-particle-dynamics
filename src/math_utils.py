@@ -1,4 +1,5 @@
 from numpy.typing import ArrayLike
+import torch as tc
 
 def compute_errors(
     exact: ArrayLike, 
@@ -25,3 +26,21 @@ def compute_errors(
     rel_error = 2 * abs(predicted - exact) / (abs(predicted) + abs(exact))
     
     return abs_error, rel_error
+
+def find_maximum(x, y):
+    first_deriv = tc.diff(y) / tc.diff(x)
+
+    is_positive = first_deriv > 0
+    peak_mask = is_positive[:-1] & ~is_positive[1:]
+
+    max_indices = tc.nonzero(peak_mask).flatten() + 1
+    return x[max_indices], y[max_indices]
+
+def find_minimum(x, y):
+    first_deriv = tc.diff(y) / tc.diff(x)
+
+    is_negative = first_deriv < 0
+    trough_mask = is_negative[:-1] & ~is_negative[1:]
+
+    min_indices = tc.nonzero(trough_mask).flatten() + 1
+    return x[min_indices], y[min_indices]

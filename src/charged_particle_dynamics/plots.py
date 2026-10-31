@@ -1,6 +1,7 @@
 import matplotlib.pyplot as plt
 
 def plot_trajectory(t, sol, fig_path=None, dpi=400):
+    t = t.cpu()
     sol = sol.cpu()
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 4))
@@ -20,6 +21,7 @@ def plot_trajectory(t, sol, fig_path=None, dpi=400):
         fig.savefig(fig_path + ".png", dpi=dpi)
 
 def plot_energy(t, ke, error, error_label="Rel. error", fig_path=None, dpi=400):
+    t = t.cpu()
     ke = ke.cpu()
     error = error.cpu()
 

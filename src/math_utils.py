@@ -27,9 +27,6 @@ def compute_errors(
     
     return abs_error, rel_error
 
-def integrator_convergence(t, error):
-    return tc.cat((tc.log(t), tc.log(error)))
-
 def find_maximum(x, y):
     first_deriv = tc.diff(y) / tc.diff(x)
 

@@ -1,40 +1,89 @@
+import numpy as np
+import torch as tc
 import matplotlib.pyplot as plt
 
-def plot_trajectory(t, sol, fig_path=None, dpi=400):
+def plot_trajectory(t, x, v, fig_path=None, dpi=400, close=True):
+    x_num, x_exact = x
+    v_num, v_exact = v
+
     t = t.cpu()
-    sol = sol.cpu()
+    x_num = x_num.cpu()
+    x_exact = x_exact.cpu()
+    v_num = v_num.cpu()
+    v_exact = v_exact.cpu()
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 4))
+    fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+    ax1, ax2, ax3, ax4 = axes.flatten()
 
-    ax1.plot(t, sol[0], c="r", ls=":", label="x")
-    ax1.plot(t, sol[1], c="b", ls="--", label="y")
-    ax1.set_xlabel("t [s]", fontsize=14)
-    ax1.set_ylabel("position [m]", fontsize=14)
+    ax1.plot(t, x_exact[0], c="b", label="x exact", lw=2)
+    ax1.scatter(t, x_num[0], c="r", label="x num")
+    ax1.plot(t, x_exact[1], c="k", label="y exact", lw=2)
+    ax1.scatter(t, x_num[1], c="g", label="y num")
+    ax1.set_xlabel(r"$t\;[\mathrm{s}]$", fontsize=14)
+    ax1.set_ylabel("Position [m]", fontsize=14)
     ax1.legend(fontsize=14)
 
-    ax2.plot(sol[0], sol[1], c="k", ls="-.")
-    ax2.set_xlabel("x [m]", fontsize=14)
-    ax2.set_ylabel("y [m]", fontsize=14)
+    ax2.plot(x_exact[0], x_exact[1], c="k", lw=2)
+    ax2.scatter(x_num[0], x_num[1], c="m")
+    ax2.set_xlabel(r"$x\;[\mathrm{m}]$", fontsize=14)
+    ax2.set_ylabel(r"$y\;[\mathrm{m}]$", fontsize=14)
+
+    ax3.plot(t, v_exact[0], c="b", label="v exact", lw=2)
+    ax3.scatter(t, v_num[0], c="r", label="v num")
+    ax3.plot(t, v_exact[1], c="k", label="v exact", lw=2)
+    ax3.scatter(t, v_num[1], c="g", label="v num")
+    ax3.set_xlabel(r"$t\;[\mathrm{s}]$", fontsize=14)
+    ax3.set_ylabel("Velocity [m/s]", fontsize=14)
+    ax3.legend(fontsize=14)
+
+    ax4.plot(v_exact[0], v_exact[1], c="k", lw=2)
+    ax4.scatter(v_num[0], v_num[1], c="m")
+    ax4.set_xlabel(r"$v_x\;[\mathrm{m/s}]$", fontsize=14)
+    ax4.set_ylabel(r"$v_y\;[\mathrm{m/s}]$", fontsize=14)
 
     fig.tight_layout()
     if fig_path:
         fig.savefig(fig_path + ".png", dpi=dpi)
+    if close:
+        plt.close()
 
-def plot_energy(t, ke, error, error_label="Rel. error", fig_path=None, dpi=400):
+def plot_energy(t, ke, error, error_label="Rel. error", fig_path=None, dpi=400, close=True):
     t = t.cpu()
     ke = ke.cpu()
     error = error.cpu()
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 4))
 
-    ax1.plot(t, ke.cpu(), c="k", ls="-")
-    ax1.set_xlabel("t [s]", fontsize=14)
+    ax1.plot(t, ke, c="k", ls="-", lw=2)
+    ax1.set_xlabel(r"$t\;[\mathrm{s}]$", fontsize=14)
     ax1.set_ylabel("KE", fontsize=14)
 
-    ax2.plot(t, error.cpu(), c="r", ls="-")
-    ax2.set_xlabel("t [s]", fontsize=14)
+    ax2.plot(t, error, c="r", ls="-", lw=2)
+    ax2.set_xlabel(r"$t\;[\mathrm{s}]$", fontsize=14)
     ax2.set_ylabel(error_label, fontsize=14)
 
     fig.tight_layout()
     if fig_path:
         fig.savefig(fig_path + ".png", dpi=dpi)
+    if close:
+        plt.close()
+
+def plot_convergence(dt, convergence, methods, fig_path=None, dpi=400, close=True):
+    convergence = convergence.cpu()
+
+    fig, ax = plt.subplots(convergence.shape[0], 1, figsize=(8, 12))
+
+    for i, (conv_i, (key, _)) in enumerate(zip(convergence, methods.items())):
+        m, b = np.polyfit(np.log(dt), np.log(conv_i), 1)
+
+        ax[i].loglog(dt, conv_i, "o-", label=f"{key}, p={m:.2f}")
+
+        ax[i].set_xlabel(r"$\log_{10}(t)\;[\mathrm{s}]$", fontsize=14)
+        ax[i].set_ylabel(r"$\log_{10}(T_{\mathrm{meas.}} - T_{\mathrm{exact}})$", fontsize=14)
+        ax[i].legend(fontsize=14)
+
+    fig.tight_layout()
+    if fig_path:
+        fig.savefig(fig_path + ".png", dpi=dpi)
+    if close:
+        plt.close()

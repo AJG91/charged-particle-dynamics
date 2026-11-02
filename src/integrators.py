@@ -1,3 +1,25 @@
+import torch as tc
+import warnings
+
+def integrate(f, t, y, *args, method=None):
+    if method is None:
+        warnings.warn(
+            "Method not chosen. Defaulted to RK4.", 
+            UserWarning, 
+            stacklevel=2
+        )
+        method = rk4_step
+
+    sol = tc.empty((len(t), *y.shape), dtype=y.dtype, device=y.device)
+    
+    sol[0] = y
+    for i in range(len(t) - 1):
+        dt = t[i+1] - t[i]
+        y = method(f, t[i], y, dt, *args)
+        sol[i+1] = y
+
+    return tc.swapaxes(sol, -2, -1)
+
 def euler_step(f, t, y, dt, *args):
     return y + dt * f(t, y, *args)
 

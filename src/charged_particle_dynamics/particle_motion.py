@@ -1,4 +1,44 @@
+import numpy as np
 import torch as tc
+from integrators import integrate
+from math_utils import compute_errors
+from charged_particle_dynamics.plots import plot_trajectory, plot_energy
+
+def simulate_lorentz(y, E, B, wc, dt, methods, cycles, plot=True, fig_path=None, dpi=400, close=True):
+    if isinstance(dt, float):
+        dt = [dt]
+
+    x0, v0 = y[:3], y[3:]
+    Tc = 2*tc.pi/wc
+
+    for i, dt_i in enumerate(dt):
+        N = tc.round(cycles*Tc / dt_i).to(tc.int64)
+        t = tc.linspace(0, cycles*Tc, N+1, dtype=y.dtype, device=y.device)
+        print(f"Iteration {i}: N={N.item()}, t.shape={t.shape}")
+            
+        v_exact = analytical_velocity_only_B(v0, t, wc)
+        x_exact = analytical_position_only_B(x0, v0, t, wc)
+
+        for key, value in methods.items():
+            sol = integrate(lorentz_rhs, t, y, E, B, method=value)
+            x_num, v_num = sol[:3], sol[3:]
+            x = [x_num, x_exact]
+            v = [v_num, v_exact]
+            
+            ke0 = kinetic_energy(v0)
+            ke = kinetic_energy(v_num)
+            _, rel_ke_err = compute_errors(ke0, ke)
+        
+            if plot:
+                if fig_path:
+                    fig_trajectory = f"{fig_path}/trajectory_{key}_dt_{str(dt_i)}"
+                    fig_energy = f"{fig_path}/energy_{key}_dt_{str(dt_i)}"
+                else:
+                    fig_trajectory = None
+                    fig_energy = None
+                
+                plot_trajectory(t, x, v, fig_path=fig_trajectory, dpi=dpi, close=close)
+                plot_energy(t, ke, rel_ke_err, fig_path=fig_energy, dpi=dpi, close=close)
 
 def lorentz_force(q, v, E, B):
     return q * (E + tc.cross(v, B, dim=-1))
@@ -22,3 +62,31 @@ def larmor_radius(v_perp, B_magnitude, q=1, m=1):
 
 def kinetic_energy(v, m=1, dim=0):
     return 0.5*m*tc.norm(v, dim=dim)
+
+def analytical_velocity_only_B(v0, t, wc):
+    ones = tc.ones_like(t, dtype=t.dtype, device=t.device)
+    zeros = tc.zeros_like(t, dtype=t.dtype, device=t.device)
+    cosine = tc.cos(wc*t)
+    sine = tc.sin(wc*t)
+
+    L = tc.stack((
+        tc.stack((cosine, sine, zeros), dim=-1),
+        tc.stack((-sine, cosine, zeros), dim=-1),
+        tc.stack((zeros, zeros, ones), dim=-1),
+    ), dim=-2)
+
+    return tc.swapaxes(L @ v0, -2, -1)
+
+def analytical_position_only_B(x0, v0, t, wc):
+    ones = tc.ones_like(t, dtype=t.dtype, device=t.device)
+    zeros = tc.zeros_like(t, dtype=t.dtype, device=t.device)
+    cosine = tc.cos(wc*t)
+    sine = tc.sin(wc*t)
+
+    L = tc.stack((
+        tc.stack((sine, (1-cosine), zeros), dim=-1)/wc,
+        tc.stack((-(1-cosine), sine, zeros), dim=-1)/wc,
+        tc.stack((zeros, zeros, ones), dim=-1)*t[:, None],
+    ), dim=-2)
+
+    return tc.swapaxes(L @ v0 + x0, -2, -1)

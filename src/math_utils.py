@@ -1,5 +1,6 @@
 from numpy.typing import ArrayLike
 import torch as tc
+import numpy as np
 
 def compute_errors(
     exact: ArrayLike, 
@@ -44,3 +45,9 @@ def find_minimum(x, y):
 
     min_indices = tc.nonzero(trough_mask).flatten() + 1
     return x[min_indices], y[min_indices]
+
+def fit_log(x, y):
+    p, b = np.polyfit(np.log10(x), np.log10(y), 1)
+    x_fit = np.logspace(np.log10(x).min(), np.log10(x).max(), 100)
+    y_fit = 10**b * x_fit**p
+    return p, np.vstack((x_fit, y_fit))

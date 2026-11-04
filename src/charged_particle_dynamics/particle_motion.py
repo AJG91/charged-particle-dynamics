@@ -2,7 +2,7 @@ import numpy as np
 import torch as tc
 from integrators import integrate
 from math_utils import compute_errors
-from charged_particle_dynamics.plots import plot_trajectory, plot_energy
+from charged_particle_dynamics.plots import *
 
 def simulate_lorentz(y, E, B, wc, dt, methods, cycles, plot=True, fig_path=None, dpi=400, close=True):
     if isinstance(dt, float):
@@ -11,15 +11,19 @@ def simulate_lorentz(y, E, B, wc, dt, methods, cycles, plot=True, fig_path=None,
     x0, v0 = y[:3], y[3:]
     Tc = 2*tc.pi/wc
 
+    x_convergence_error = tc.zeros((len(dt), len(methods)), dtype=y.dtype, device=y.device)
+    dt_mesh = tc.zeros(len(dt), dtype=y.dtype, device=y.device)
+
     for i, dt_i in enumerate(dt):
         N = tc.round(cycles*Tc / dt_i).to(tc.int64)
         t = tc.linspace(0, cycles*Tc, N+1, dtype=y.dtype, device=y.device)
+        dt_mesh[i] = (t[1] - t[0]).item()
         print(f"Iteration {i}: N={N.item()}, t.shape={t.shape}")
             
         v_exact = analytical_velocity_only_B(v0, t, wc)
         x_exact = analytical_position_only_B(x0, v0, t, wc)
 
-        for key, value in methods.items():
+        for k, (key, value) in enumerate(methods.items()):
             sol = integrate(lorentz_rhs, t, y, E, B, method=value)
             x_num, v_num = sol[:3], sol[3:]
             x = [x_num, x_exact]
@@ -28,6 +32,12 @@ def simulate_lorentz(y, E, B, wc, dt, methods, cycles, plot=True, fig_path=None,
             ke0 = kinetic_energy(v0)
             ke = kinetic_energy(v_num)
             _, rel_ke_err = compute_errors(ke0, ke)
+
+            x_convergence_error[i][k] = tc.max(
+                tc.linalg.vector_norm(
+                    x_num - x_exact, dim=0
+                )
+            )
         
             if plot:
                 if fig_path:
@@ -39,6 +49,18 @@ def simulate_lorentz(y, E, B, wc, dt, methods, cycles, plot=True, fig_path=None,
                 
                 plot_trajectory(t, x, v, fig_path=fig_trajectory, dpi=dpi, close=close)
                 plot_energy(t, ke, rel_ke_err, fig_path=fig_energy, dpi=dpi, close=close)
+
+    if plot:
+        if fig_path:
+            fig_convergence = f"{fig_path}/pos_convergence"
+        else:
+            fig_convergence = None
+
+        plot_convergence(
+            np.asarray(dt_mesh), 
+            np.swapaxes(x_convergence_error.detach().cpu().numpy(), 0, 1), 
+            methods, fig_path=fig_convergence, dpi=dpi, close=close
+        )
 
 def lorentz_force(q, v, E, B):
     return q * (E + tc.cross(v, B, dim=-1))

@@ -1,5 +1,6 @@
 import numpy as np
 import torch as tc
+from math_utils import fit_log
 import matplotlib.pyplot as plt
 
 def plot_trajectory(t, x, v, fig_path=None, dpi=400, close=True):
@@ -69,17 +70,17 @@ def plot_energy(t, ke, error, error_label="Rel. error", fig_path=None, dpi=400, 
         plt.close()
 
 def plot_convergence(dt, convergence, methods, fig_path=None, dpi=400, close=True):
-    convergence = convergence.cpu()
-
     fig, ax = plt.subplots(convergence.shape[0], 1, figsize=(8, 12))
+    ax = np.atleast_1d(ax)
 
     for i, (conv_i, (key, _)) in enumerate(zip(convergence, methods.items())):
-        m, b = np.polyfit(np.log(dt), np.log(conv_i), 1)
+        p, fit = fit_log(dt, conv_i)
 
-        ax[i].loglog(dt, conv_i, "o-", label=f"{key}, p={m:.2f}")
+        ax[i].loglog(dt, conv_i, "o", label=f"{key}, p={p:.2f}")
+        ax[i].loglog(fit[0], fit[1], "--", label="best-fit line", lw=2)
 
         ax[i].set_xlabel(r"$\log_{10}(t)\;[\mathrm{s}]$", fontsize=14)
-        ax[i].set_ylabel(r"$\log_{10}(T_{\mathrm{meas.}} - T_{\mathrm{exact}})$", fontsize=14)
+        ax[i].set_ylabel(r"$\log_{10}(x_{\mathrm{num.}} - x_{\mathrm{exact}})$", fontsize=14)
         ax[i].legend(fontsize=14)
 
     fig.tight_layout()

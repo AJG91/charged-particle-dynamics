@@ -4,11 +4,13 @@ from integrators import integrate
 from math_utils import compute_errors
 from charged_particle_dynamics.plots import *
 
-def simulate_lorentz(y, E, B, wc, dt, methods, cycles, plot=True, fig_path=None, dpi=400, close=True):
+def simulate_lorentz(y, E, B, dt, methods, cycles, plot=True, fig_path=None, dpi=400, close=True):
     if isinstance(dt, float):
         dt = [dt]
 
     x0, v0 = y[:3], y[3:]
+    
+    wc = cyclotron_frequency(tc.norm(B))
     Tc = 2*tc.pi/wc
 
     x_convergence_error = tc.zeros((len(dt), len(methods)), dtype=y.dtype, device=y.device)
@@ -57,7 +59,7 @@ def simulate_lorentz(y, E, B, wc, dt, methods, cycles, plot=True, fig_path=None,
             fig_convergence = None
 
         plot_convergence(
-            np.asarray(dt_mesh), 
+            np.asarray(dt_mesh.detach().cpu()), 
             np.swapaxes(x_convergence_error.detach().cpu().numpy(), 0, 1), 
             methods, fig_path=fig_convergence, dpi=dpi, close=close
         )

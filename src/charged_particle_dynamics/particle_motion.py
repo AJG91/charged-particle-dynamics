@@ -33,7 +33,7 @@ def simulate_lorentz(y, E, B, dt, methods, cycles, plot=True, fig_path=None, dpi
             
             ke0 = kinetic_energy(v0)
             ke = kinetic_energy(v_num)
-            _, rel_ke_err = compute_errors(ke0, ke)
+            ke_error = compute_errors(ke0, ke)
 
             x_convergence_error[i][k] = tc.max(
                 tc.linalg.vector_norm(
@@ -44,13 +44,13 @@ def simulate_lorentz(y, E, B, dt, methods, cycles, plot=True, fig_path=None, dpi
             if plot:
                 if fig_path:
                     fig_trajectory = f"{fig_path}/trajectory_{key}_dt_{str(dt_i)}"
-                    fig_energy = f"{fig_path}/energy_{key}_dt_{str(dt_i)}"
+                    fig_energy = f"{fig_path}/energy_err_{key}_dt_{str(dt_i)}"
                 else:
                     fig_trajectory = None
                     fig_energy = None
                 
                 plot_trajectory(t, x, v, fig_path=fig_trajectory, dpi=dpi, close=close)
-                plot_energy(t, ke, rel_ke_err, fig_path=fig_energy, dpi=dpi, close=close)
+                plot_energy(t, ke_error, fig_path=fig_energy, dpi=dpi, close=close)
 
     if plot:
         if fig_path:

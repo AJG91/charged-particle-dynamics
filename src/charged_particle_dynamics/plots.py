@@ -7,12 +7,6 @@ def plot_trajectory(t, x, v, fig_path=None, dpi=400, close=True):
     x_num, x_exact = x
     v_num, v_exact = v
 
-    t = t.cpu()
-    x_num = x_num.cpu()
-    x_exact = x_exact.cpu()
-    v_num = v_num.cpu()
-    v_exact = v_exact.cpu()
-
     fig, axes = plt.subplots(2, 2, figsize=(14, 10))
     ax1, ax2, ax3, ax4 = axes.flatten()
 
@@ -50,20 +44,18 @@ def plot_trajectory(t, x, v, fig_path=None, dpi=400, close=True):
     if close:
         plt.close()
 
-def plot_energy(t, ke, error, error_label="Rel. error", fig_path=None, dpi=400, close=True):
-    t = t.cpu()
-    ke = ke.cpu()
-    error = error.cpu()
+def plot_energy(t, error, fig_path=None, dpi=400, close=True):
+    abs_err, rel_err = error
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 4))
 
-    ax1.plot(t, ke, c="k", ls="-", lw=2)
+    ax1.plot(t, abs_err, c="k", ls="-", lw=2)
     ax1.set_xlabel(r"$t \; [\mathrm{s}]$", fontsize=14)
-    ax1.set_ylabel("KE", fontsize=14)
+    ax1.set_ylabel("Abs. error", fontsize=14)
 
-    ax2.plot(t, error, c="r", ls="-", lw=2)
+    ax2.plot(t, rel_err, c="r", ls="-", lw=2)
     ax2.set_xlabel(r"$t \; [\mathrm{s}]$", fontsize=14)
-    ax2.set_ylabel(error_label, fontsize=14)
+    ax2.set_ylabel("Rel. error", fontsize=14)
 
     fig.tight_layout()
     if fig_path:

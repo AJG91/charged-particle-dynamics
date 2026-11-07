@@ -30,6 +30,9 @@ def simulate_lorentz(y, E, B, dt, methods, cycles, plot=True, fig_path=None, dpi
             x_num, v_num = sol[:3], sol[3:]
             x = [x_num, x_exact]
             v = [v_num, v_exact]
+
+            abs_error_pos, _ = compute_errors(x_exact, x_num)
+            abs_error_vel, _ = compute_errors(v_exact, v_num)
             
             ke0 = kinetic_energy(v0)
             ke = kinetic_energy(v_num)
@@ -44,13 +47,16 @@ def simulate_lorentz(y, E, B, dt, methods, cycles, plot=True, fig_path=None, dpi
             if plot:
                 if fig_path:
                     fig_trajectory = f"{fig_path}/trajectory_{key}_dt_{str(dt_i)}"
-                    fig_energy = f"{fig_path}/energy_err_{key}_dt_{str(dt_i)}"
+                    fig_kinematics_err = f"{fig_path}/kinematics_err_{key}_dt_{str(dt_i)}"
+                    fig_energy_err = f"{fig_path}/energy_err_{key}_dt_{str(dt_i)}"
                 else:
                     fig_trajectory = None
-                    fig_energy = None
+                    fig_kinematics_err = None
+                    fig_energy_err = None
                 
                 plot_trajectory(t, x, v, fig_path=fig_trajectory, dpi=dpi, close=close)
-                plot_energy(t, ke_error, fig_path=fig_energy, dpi=dpi, close=close)
+                plot_kinematic_errors(t, abs_error_pos, abs_error_vel, fig_path=fig_kinematics_err, dpi=dpi, close=close)
+                plot_errors(t, ke_error, fig_path=fig_energy_err, dpi=dpi, close=close)
 
     if plot:
         if fig_path:

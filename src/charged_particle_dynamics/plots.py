@@ -66,10 +66,10 @@ def plot_kinematic_errors(t, abs_err_pos, abs_err_vel, fig_path=None, dpi=400, c
     if close:
         plt.close()
 
-def plot_errors(t, error, fig_path=None, dpi=400, close=True):
-    abs_err, rel_err = error
+def plot_energy_errors(t, error, fig_path=None, dpi=400, close=True):
+    abs_err, rel_err, res = error
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 4))
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(14, 4))
 
     ax1.plot(t, abs_err, c="k", ls="-", lw=2)
     ax1.set_xlabel(r"$t \; [\mathrm{s}]$", fontsize=14)
@@ -78,6 +78,10 @@ def plot_errors(t, error, fig_path=None, dpi=400, close=True):
     ax2.plot(t, rel_err, c="r", ls="-", lw=2)
     ax2.set_xlabel(r"$t \; [\mathrm{s}]$", fontsize=14)
     ax2.set_ylabel("Rel. error", fontsize=14)
+
+    ax3.plot(t, res, c="r", ls="-", lw=2)
+    ax3.set_xlabel(r"$t \; [\mathrm{s}]$", fontsize=14)
+    ax3.set_ylabel("Residual", fontsize=14)
 
     fig.tight_layout()
     if fig_path:

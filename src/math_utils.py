@@ -25,8 +25,9 @@ def compute_errors(
     """
     abs_error = abs(predicted - exact)
     rel_error = 2 * abs(predicted - exact) / (abs(predicted) + abs(exact))
+    residual = exact - predicted
     
-    return abs_error, rel_error
+    return abs_error, rel_error, residual
 
 def find_maximum(x, y):
     first_deriv = tc.diff(y) / tc.diff(x)

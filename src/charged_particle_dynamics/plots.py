@@ -3,7 +3,7 @@ import torch as tc
 from math_utils import fit_log
 import matplotlib.pyplot as plt
 
-def plot_trajectory(t, x, v, fig_path=None, dpi=400, close=True):
+def plot_trajectory(t, x, v, fig_path=None, dpi=None, close=True):
     x_num, x_exact = x
     v_num, v_exact = v
 
@@ -40,11 +40,14 @@ def plot_trajectory(t, x, v, fig_path=None, dpi=400, close=True):
 
     fig.tight_layout()
     if fig_path:
-        fig.savefig(fig_path + ".png", dpi=dpi)
+        if dpi:
+            fig.savefig(fig_path + ".png", dpi=dpi)
+        else:
+            fig.savefig(fig_path + ".pdf", bbox_inches="tight")
     if close:
         plt.close()
 
-def plot_kinematic_errors(t, abs_err_pos, abs_err_vel, fig_path=None, dpi=400, close=True):
+def plot_kinematic_errors(t, abs_err_pos, abs_err_vel, fig_path=None, dpi=None, close=True):
     pos_labels = [r"$x$", r"$y$", r"$z$"]
     vel_labels = [r"$v_x$", r"$v_y$", r"$v_z$"]
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 4))
@@ -62,11 +65,14 @@ def plot_kinematic_errors(t, abs_err_pos, abs_err_vel, fig_path=None, dpi=400, c
 
     fig.tight_layout()
     if fig_path:
-        fig.savefig(fig_path + ".png", dpi=dpi)
+        if dpi:
+            fig.savefig(fig_path + ".png", dpi=dpi)
+        else:
+            fig.savefig(fig_path + ".pdf", bbox_inches="tight")
     if close:
         plt.close()
 
-def plot_energy_errors(t, error, fig_path=None, dpi=400, close=True):
+def plot_energy_errors(t, error, fig_path=None, dpi=None, close=True):
     abs_err, rel_err, res = error
 
     fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(14, 4))
@@ -85,11 +91,14 @@ def plot_energy_errors(t, error, fig_path=None, dpi=400, close=True):
 
     fig.tight_layout()
     if fig_path:
-        fig.savefig(fig_path + ".png", dpi=dpi)
+        if dpi:
+            fig.savefig(fig_path + ".png", dpi=dpi)
+        else:
+            fig.savefig(fig_path + ".pdf", bbox_inches="tight")
     if close:
         plt.close()
 
-def plot_convergence(dt, convergence, methods, fig_path=None, dpi=400, close=True):
+def plot_convergence(dt, convergence, methods, fig_path=None, dpi=None, close=True):
     fig, ax = plt.subplots(convergence.shape[0], 1, figsize=(8, 12))
     ax = np.atleast_1d(ax)
 
@@ -105,6 +114,9 @@ def plot_convergence(dt, convergence, methods, fig_path=None, dpi=400, close=Tru
 
     fig.tight_layout()
     if fig_path:
-        fig.savefig(fig_path + ".png", dpi=dpi)
+        if dpi:
+            fig.savefig(fig_path + ".png", dpi=dpi)
+        else:
+            fig.savefig(fig_path + ".pdf", bbox_inches="tight")
     if close:
         plt.close()

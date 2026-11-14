@@ -25,7 +25,7 @@ def compute_errors(
     """
     abs_error = abs(predicted - exact)
     rel_error = 2 * abs(predicted - exact) / (abs(predicted) + abs(exact))
-    residual = exact - predicted
+    residual = predicted - exact
     
     return abs_error, rel_error, residual
 

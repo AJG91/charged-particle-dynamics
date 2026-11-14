@@ -4,7 +4,7 @@ from integrators import integrate
 from math_utils import compute_errors
 from charged_particle_dynamics.plots import *
 
-def simulate_lorentz(y, E, B, dt, methods, cycles, plot=True, fig_path=None, dpi=400, close=True):
+def simulate_lorentz(y, E, B, dt, methods, cycles, plot=True, fig_path=None, dpi=None, close=True):
     if isinstance(dt, float):
         dt = [dt]
 

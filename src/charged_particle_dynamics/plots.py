@@ -55,12 +55,12 @@ def plot_kinematic_errors(t, abs_err_pos, abs_err_vel, fig_path=None, dpi=None, 
     for i, (abs_err_pos_i, abs_err_vel_i) in enumerate(zip(abs_err_pos, abs_err_vel)):
         ax1.plot(t, abs_err_pos_i, ls="-", lw=2, label=pos_labels[i])
         ax1.set_xlabel(r"$t \; [\mathrm{s}]$", fontsize=14)
-        ax1.set_ylabel("Abs. error [m]", fontsize=14)
+        ax1.set_ylabel("Residual [m]", fontsize=14)
         ax1.legend(fontsize=14)
 
         ax2.plot(t, abs_err_vel_i, ls="-", lw=2, label=vel_labels[i])
         ax2.set_xlabel(r"$t \; [\mathrm{s}]$", fontsize=14)
-        ax2.set_ylabel("Abs. error [m/s]", fontsize=14)
+        ax2.set_ylabel("Residual [m/s]", fontsize=14)
         ax2.legend(fontsize=14)
 
     fig.tight_layout()

@@ -20,7 +20,7 @@ def simulate_lorentz(y, E, B, dt, methods, cycles, plot=True, fig_path=None, dpi
         N = tc.round(cycles*Tc / dt_i).to(tc.int64)
         t = tc.linspace(0, cycles*Tc, N+1, dtype=y.dtype, device=y.device)
         dt_mesh[i] = (t[1] - t[0]).item()
-        print(f"Iteration {i}: N={N.item()}, t.shape={t.shape}")
+        print(f"Iteration {i}: N={N.item()}, dt={dt_i}, t.shape={t.shape}")
             
         v_exact = analytical_velocity_only_B(v0, t, wc)
         x_exact = analytical_position_only_B(x0, v0, t, wc)
@@ -31,8 +31,8 @@ def simulate_lorentz(y, E, B, dt, methods, cycles, plot=True, fig_path=None, dpi
             x = [x_num, x_exact]
             v = [v_num, v_exact]
 
-            abs_err_pos, _, res_err_pos = compute_errors(x_exact, x_num)
-            abs_err_vel, _, res_err_vel = compute_errors(v_exact, v_num)
+            _, _, res_err_pos = compute_errors(x_exact, x_num)
+            _, _, res_err_vel = compute_errors(v_exact, v_num)
             
             ke0 = kinetic_energy(v0)
             ke = kinetic_energy(v_num)

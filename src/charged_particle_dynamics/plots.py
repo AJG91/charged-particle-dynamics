@@ -99,18 +99,18 @@ def plot_energy_errors(t, error, fig_path=None, dpi=None, close=True):
         plt.close()
 
 def plot_convergence(dt, convergence, methods, fig_path=None, dpi=None, close=True):
-    fig, ax = plt.subplots(convergence.shape[0], 1, figsize=(8, 12))
-    ax = np.atleast_1d(ax)
+    fig, ax = plt.subplots(1, 1, figsize=(6, 6))
 
-    for i, (conv_i, (key, _)) in enumerate(zip(convergence, methods.items())):
+    for conv_i, (key, _) in zip(convergence, methods.items()):
         p, fit = fit_log(dt, conv_i)
+        ax.loglog(fit[0], fit[1], c="k", ls="--", lw=2)
+        ax.loglog(dt, conv_i, "o", ms=6, label=f"{key}, p={p:.2f}")
 
-        ax[i].loglog(dt, conv_i, "o", label=f"{key}, p={p:.2f}")
-        ax[i].loglog(fit[0], fit[1], "--", label="best-fit line", lw=2)
+    ax.plot([], [], c="k", ls="--", label="best-fit line")
 
-        ax[i].set_xlabel(r"$\log_{10}(t) \; [\mathrm{s}]$", fontsize=14)
-        ax[i].set_ylabel(r"$\log_{10}(x_{\mathrm{num.}} - x_{\mathrm{exact}})$", fontsize=14)
-        ax[i].legend(fontsize=14)
+    ax.set_xlabel(r"$\ln(t)$", fontsize=14)
+    ax.set_ylabel(r"$\ln(\|x_{\mathrm{num.}} - x_{\mathrm{exact}}\|)$", fontsize=14)
+    ax.legend(fontsize=14)
 
     fig.tight_layout()
     if fig_path:
